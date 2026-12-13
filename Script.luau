@@ -3088,9 +3088,10 @@ local ChristmasBossConfigs = {
 		HitboxName = "BossDamageHitbox",
 		PunchAnimName = "Punch",
 		KickAnimName = "Stomp",
-		EvadeKickTime = 3.0,
+		EvadeKickTime = 3.5,
 		EvadePunchTime = 2.0,
-		EvadeDistance = 120,
+		EvadeDistance = 180,
+		EvadeHeightOffset = 22,
 		PunchBehindDistance = 30,
 		ChestName = "Chest_CookieCrate_T1"
 	},
@@ -3101,9 +3102,10 @@ local ChristmasBossConfigs = {
 		HitboxName = "BossDamageHitbox",
 		PunchAnimName = "Punch",
 		KickAnimName = "Stomp",
-		EvadeKickTime = 3.0,
+		EvadeKickTime = 3.5,
 		EvadePunchTime = 2.0,
-		EvadeDistance = 120,
+		EvadeDistance = 180,
+		EvadeHeightOffset = 22,
 		PunchBehindDistance = 30,
 		ChestName = "Chest_FrostfangChest_T2"
 	},
@@ -3114,9 +3116,10 @@ local ChristmasBossConfigs = {
 		HitboxName = "BossDamageHitbox",
 		PunchAnimName = "Punch",
 		KickAnimName = "Stomp",
-		EvadeKickTime = 3.0,
+		EvadeKickTime = 3.5,
 		EvadePunchTime = 2.0,
-		EvadeDistance = 120,
+		EvadeDistance = 180,
+		EvadeHeightOffset = 22,
 		PunchBehindDistance = 30,
 		ChestName = "Chest_PeppermintChest_T3"
 	},
@@ -3127,9 +3130,10 @@ local ChristmasBossConfigs = {
 		HitboxName = "BossDamageHitbox",
 		PunchAnimName = "Punch",
 		KickAnimName = "Stomp",
-		EvadeKickTime = 3.0,
+		EvadeKickTime = 3.5,
 		EvadePunchTime = 2.0,
-		EvadeDistance = 120,
+		EvadeDistance = 180,
+		EvadeHeightOffset = 22,
 		PunchBehindDistance = 30,
 		ChestName = "Chest_KrampusStrongbox_T4"
 	},
@@ -3140,9 +3144,10 @@ local ChristmasBossConfigs = {
 		HitboxName = "BossDamageHitbox",
 		PunchAnimName = "Punch",
 		KickAnimName = "Stomp",
-		EvadeKickTime = 3.0,
+		EvadeKickTime = 3.5,
 		EvadePunchTime = 2.0,
-		EvadeDistance = 120,
+		EvadeDistance = 180,
+		EvadeHeightOffset = 22,
 		PunchBehindDistance = 30,
 		ChestName = "Chest_NorthStarVault_T5"
 	}
@@ -3395,10 +3400,10 @@ Tabs.Boss.Christmas.evadeAttack = function(boss, model, hitbox, root)
 			if string.find(kindLower, "stomp", 1, true)
 				or string.find(kindLower, "kick", 1, true)
 				or string.find(kindLower, "m2", 1, true) then
-				boss.Data.EvadeUntil = now + cfg.EvadeKickTime
+				boss.Data.EvadeUntil = now + (cfg.EvadeKickTime or 3.5)
 				boss.Data.EvadeType = "Kick"
 			else
-				boss.Data.EvadeUntil = now + cfg.EvadePunchTime
+				boss.Data.EvadeUntil = now + (cfg.EvadePunchTime or 2.0)
 				boss.Data.EvadeType = "M1"
 			end
 		end
@@ -3420,13 +3425,13 @@ Tabs.Boss.Christmas.evadeAttack = function(boss, model, hitbox, root)
 					or string.find(trackName, "stomp", 1, true)
 					or string.find(trackName, "kick", 1, true)
 					or string.find(trackName, "m2", 1, true) then
-					boss.Data.EvadeUntil = now + cfg.EvadeKickTime
+					boss.Data.EvadeUntil = now + (cfg.EvadeKickTime or 3.5)
 					boss.Data.EvadeType = "Kick"
 					break
 				elseif (punchId ~= "" and trackId == punchId)
 					or string.find(trackName, "punch", 1, true)
 					or string.find(trackName, "m1", 1, true) then
-					boss.Data.EvadeUntil = now + cfg.EvadePunchTime
+					boss.Data.EvadeUntil = now + (cfg.EvadePunchTime or 2.0)
 					boss.Data.EvadeType = "M1"
 					break
 				end
@@ -3444,7 +3449,9 @@ Tabs.Boss.Christmas.evadeAttack = function(boss, model, hitbox, root)
 			if direction.Magnitude < 1 then
 				direction = Vector3.new(0, 0, 1)
 			end
-			local safePosition = center + direction.Unit * cfg.EvadeDistance + Vector3.new(0, 15, 0)
+			local evadeDist = cfg.EvadeDistance or 180
+			local evadeHeight = cfg.EvadeHeightOffset or 22
+			local safePosition = center + direction.Unit * evadeDist + Vector3.new(0, evadeHeight, 0)
 			root.CFrame = CFrame.lookAt(safePosition, center)
 			root.AssemblyLinearVelocity = Vector3.zero
 			root.AssemblyAngularVelocity = Vector3.zero
@@ -3456,7 +3463,7 @@ Tabs.Boss.Christmas.evadeAttack = function(boss, model, hitbox, root)
 			if direction.Magnitude < 1 then
 				direction = Vector3.new(0, 0, 1)
 			end
-			local safePosition = center - direction.Unit * cfg.PunchBehindDistance
+			local safePosition = center - direction.Unit * (cfg.PunchBehindDistance or 30)
 			root.CFrame = CFrame.lookAt(safePosition, center)
 			root.AssemblyLinearVelocity = Vector3.zero
 			root.AssemblyAngularVelocity = Vector3.zero
@@ -3537,11 +3544,11 @@ Tabs.Boss.Christmas.attack = function(target)
 	end
 end
 
-Tabs.Boss.Christmas.BossDropdown = Tabs.Boss:AddDropdown("🎄 Select Christmas Boss", BossDropdownList, function(selected)
+Tabs.Boss.Christmas.onBossSelected = function(selected)
 	if type(selected) == "table" then
 		selected = selected[1]
 	end
-	if not selected or selected == "" then return end
+	if type(selected) ~= "string" or selected == "" or not ChristmasBossConfigs[selected] then return end
 
 	local boss = Tabs.Boss.Christmas
 	boss.SelectedBoss = selected
@@ -3553,7 +3560,55 @@ Tabs.Boss.Christmas.BossDropdown = Tabs.Boss:AddDropdown("🎄 Select Christmas 
 	if boss.Data.Running then
 		boss.StatusLabel.Text = "Status: Switching to " .. selected
 	end
+end
+
+Tabs.Boss.Christmas.syncDropdown = function(dropdownObj, list, defaultVal)
+	if not dropdownObj then return end
+	pcall(function()
+		if type(dropdownObj.SetOptions) == "function" then
+			dropdownObj:SetOptions(list)
+		elseif type(dropdownObj.Refresh) == "function" then
+			dropdownObj:Refresh(list, true)
+		elseif type(dropdownObj.Update) == "function" then
+			dropdownObj:Update(list)
+		elseif type(dropdownObj.AddOption) == "function" then
+			if type(dropdownObj.Clear) == "function" then
+				dropdownObj:Clear()
+			end
+			for _, item in ipairs(list) do
+				dropdownObj:AddOption(item)
+			end
+		end
+
+		if defaultVal then
+			if type(dropdownObj.SetValue) == "function" then
+				dropdownObj:SetValue(defaultVal)
+			elseif type(dropdownObj.Set) == "function" then
+				dropdownObj:Set(defaultVal)
+			elseif type(dropdownObj.Select) == "function" then
+				dropdownObj:Select(defaultVal)
+			end
+		end
+	end)
+end
+
+local createdDropdown = nil
+local okPrimary = pcall(function()
+	createdDropdown = Tabs.Boss:AddDropdown("🎄 Select Christmas Boss", BossDropdownList, function(selected)
+		Tabs.Boss.Christmas.onBossSelected(selected)
+	end)
 end)
+
+if not okPrimary or not createdDropdown then
+	pcall(function()
+		createdDropdown = Tabs.Boss:AddDropdown("🎄 Select Christmas Boss", function(selected)
+			Tabs.Boss.Christmas.onBossSelected(selected)
+		end, BossDropdownList)
+	end)
+end
+
+Tabs.Boss.Christmas.BossDropdown = createdDropdown
+Tabs.Boss.Christmas.syncDropdown(createdDropdown, BossDropdownList, Tabs.Boss.Christmas.SelectedBoss)
 
 Tabs.Boss.Christmas.AutoFarmSwitch = Tabs.Boss:AddSwitch("🎄 Auto Kill Christmas Boss", function(state)
 	local boss = Tabs.Boss.Christmas
