@@ -1,4 +1,4 @@
--- Pırt Yaptımm
+-- Pırt Yaptım
 
 local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/SynioxStudios/Syniox-Ui/refs/heads/main/Syniox%20Gui.txt", true))()
 
@@ -3646,6 +3646,398 @@ Tabs.Boss.Christmas.AutoCollectSwitch = Tabs.Boss:AddSwitch("🎁 Auto Collect C
 				end
 			end)
 			task.wait(0.6)
+		end
+	end)
+end)
+
+Tabs.Boss:AddLabel("")
+Tabs.Boss:AddLabel("🍪 GINGERBREAD WANDERER AUTO").TextSize = 19
+
+Tabs.Boss.Wanderer = {
+	Enabled = false,
+	Hunting = false,
+	Collecting = false,
+	TargetModelName = "Gilded Gingerbread Wanderer",
+	KeyNames = { "Normal Key", "Special Key" },
+	HoldKeyTime = 3.0,
+	SavedStates = {},
+	StatusLabel = Tabs.Boss:AddLabel("🍪 Wanderer Status: Disabled")
+}
+
+Tabs.Boss.Wanderer.getWandererHealth = function(model)
+	if not model or not model.Parent then return 0 end
+	local healthObj = model:FindFirstChild("christmasBossHealth")
+		or model:FindFirstChild("Health")
+		or model:FindFirstChild("MaxHealth")
+	if healthObj and healthObj:IsA("ValueBase") then
+		return tonumber(healthObj.Value) or 0
+	end
+	local attrHp = tonumber(model:GetAttribute("christmasBossHealth"))
+		or tonumber(model:GetAttribute("Health"))
+	if attrHp then return attrHp end
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	if hum then return hum.Health end
+	return 1
+end
+
+Tabs.Boss.Wanderer.getWandererPart = function(model)
+	if not model or not model.Parent then return nil end
+	local part = model:FindFirstChild("BossDamageHitbox", true)
+		or model:FindFirstChild("RootPart", true)
+		or model:FindFirstChild("HumanoidRootPart", true)
+		or model.PrimaryPart
+		or model:FindFirstChild("Head", true)
+		or model:FindFirstChildWhichIsA("BasePart", true)
+	return (part and part:IsA("BasePart")) and part or nil
+end
+
+Tabs.Boss.Wanderer.findWanderer = function()
+	local w = Tabs.Boss.Wanderer
+	for _, obj in ipairs(Services.Workspace:GetDescendants()) do
+		if obj:IsA("Model") and obj.Name == w.TargetModelName then
+			if w.getWandererHealth(obj) > 0 then
+				local p = w.getWandererPart(obj)
+				if p then
+					return obj, p
+				end
+			end
+		end
+	end
+	return nil, nil
+end
+
+Tabs.Boss.Wanderer.findKeyDrop = function()
+	for _, obj in ipairs(Services.Workspace:GetDescendants()) do
+		local lowerName = string.lower(obj.Name)
+		local isKey = string.find(lowerName, "normal key", 1, true)
+			or string.find(lowerName, "special key", 1, true)
+			or string.find(lowerName, "normalkey", 1, true)
+			or string.find(lowerName, "specialkey", 1, true)
+
+		if isKey then
+			local targetPart = nil
+			if obj:IsA("BasePart") then
+				targetPart = obj
+			elseif obj:IsA("Model") then
+				targetPart = obj.PrimaryPart
+					or obj:FindFirstChild("RootPart", true)
+					or obj:FindFirstChildWhichIsA("BasePart", true)
+			else
+				targetPart = obj:FindFirstChildWhichIsA("BasePart", true)
+			end
+
+			if targetPart and targetPart.Parent then
+				local prompt = obj:FindFirstChildWhichIsA("ProximityPrompt", true)
+				return targetPart, prompt, obj
+			end
+		end
+	end
+	return nil, nil, nil
+end
+
+Tabs.Boss.Wanderer.setSwitchSafe = function(switchObj, stateVarPath, value)
+	pcall(function()
+		if stateVarPath then
+			stateVarPath()
+		end
+		if switchObj and type(switchObj.Set) == "function" then
+			switchObj:Set(value)
+		end
+	end)
+end
+
+Tabs.Boss.Wanderer.pauseOtherActivities = function()
+	local w = Tabs.Boss.Wanderer
+	w.SavedStates = {
+		repToggle = State.repToggle == true,
+		WeightOn = State.WeightOn == true,
+		PushupsOn = State.PushupsOn == true,
+		HandstandsOn = State.HandstandsOn == true,
+		SitupsOn = State.SitupsOn == true,
+		targetRebirthActive = State.targetRebirthActive == true,
+		infiniteRebirthActive = State.infiniteRebirthActive == true,
+		rockFarmActive = State.rockFarmActive == true,
+		rockV2StartActive = rockV2StartActive == true,
+		AutoKill = State.AutoKill == true,
+		FastFarmingRunning = (FastFarming and FastFarming.running) == true,
+		StrengthTabRunning = (StrengthTab and StrengthTab.running) == true,
+		BossFarmActive = (Boss and Boss.FarmActive) == true,
+		ChristmasRunning = (Tabs.Boss.Christmas and Tabs.Boss.Christmas.Data and Tabs.Boss.Christmas.Data.Running) == true
+	}
+
+	State.repToggle = false
+	State.WeightOn = false
+	State.PushupsOn = false
+	State.HandstandsOn = false
+	State.SitupsOn = false
+	State.targetRebirthActive = false
+	State.infiniteRebirthActive = false
+	State.rockFarmActive = false
+	rockV2StartActive = false
+	State.AutoKill = false
+
+	if FastFarming then
+		FastFarming.running = false
+		if FastFarming.FastRebirthToggle and type(FastFarming.FastRebirthToggle.Set) == "function" then
+			pcall(function() FastFarming.FastRebirthToggle:Set(false) end)
+		end
+	end
+
+	if StrengthTab then
+		StrengthTab.running = false
+		if StrengthTab.FastRepToggle and type(StrengthTab.FastRepToggle.Set) == "function" then
+			pcall(function() StrengthTab.FastRepToggle:Set(false) end)
+		end
+	end
+
+	if Boss then
+		Boss.FarmActive = false
+		if type(Boss.stopMovement) == "function" then
+			pcall(function() Boss.stopMovement() end)
+		end
+		if Tabs.Boss.AutoKillToggle and type(Tabs.Boss.AutoKillToggle.Set) == "function" then
+			pcall(function() Tabs.Boss.AutoKillToggle:Set(false) end)
+		end
+	end
+
+	if Tabs.Boss.Christmas and Tabs.Boss.Christmas.Data then
+		Tabs.Boss.Christmas.Data.Running = false
+		if Tabs.Boss.Christmas.AutoFarmSwitch and type(Tabs.Boss.Christmas.AutoFarmSwitch.Set) == "function" then
+			pcall(function() Tabs.Boss.Christmas.AutoFarmSwitch:Set(false) end)
+		end
+	end
+end
+
+Tabs.Boss.Wanderer.resumeOtherActivities = function()
+	local w = Tabs.Boss.Wanderer
+	local s = w.SavedStates
+	if not s then return end
+
+	if s.repToggle then
+		State.repToggle = true
+		task.spawn(function()
+			while State.repToggle and not w.Hunting do
+				local event = PlayerData.Player:FindFirstChild("muscleEvent")
+				if event then
+					for _ = 1, State.repsPerTick do
+						if not State.repToggle or w.Hunting then break end
+						event:FireServer("rep")
+					end
+				end
+				task.wait(0.01)
+			end
+		end)
+	end
+
+	if s.WeightOn then
+		State.WeightOn = true
+		if type(manageTool) == "function" then manageTool("Weight") end
+	end
+	if s.PushupsOn then
+		State.PushupsOn = true
+		if type(manageTool) == "function" then manageTool("Pushups") end
+	end
+	if s.HandstandsOn then
+		State.HandstandsOn = true
+		if type(manageTool) == "function" then manageTool("Handstands") end
+	end
+	if s.SitupsOn then
+		State.SitupsOn = true
+		if type(manageTool) == "function" then manageTool("Situps") end
+	end
+
+	if s.targetRebirthActive then
+		State.targetRebirthActive = true
+		if targetSwitch and type(targetSwitch.Set) == "function" then
+			pcall(function() targetSwitch:Set(true) end)
+		end
+	elseif s.infiniteRebirthActive then
+		State.infiniteRebirthActive = true
+		if infiniteSwitch and type(infiniteSwitch.Set) == "function" then
+			pcall(function() infiniteSwitch:Set(true) end)
+		end
+	end
+
+	if s.FastFarmingRunning and FastFarming then
+		if FastFarming.FastRebirthToggle and type(FastFarming.FastRebirthToggle.Set) == "function" then
+			pcall(function() FastFarming.FastRebirthToggle:Set(true) end)
+		else
+			FastFarming.running = true
+			if type(FastFarming.startWorker) == "function" then FastFarming.startWorker() end
+		end
+	end
+
+	if s.StrengthTabRunning and StrengthTab then
+		if StrengthTab.FastRepToggle and type(StrengthTab.FastRepToggle.Set) == "function" then
+			pcall(function() StrengthTab.FastRepToggle:Set(true) end)
+		else
+			StrengthTab.running = true
+			if type(StrengthTab.startWorker) == "function" then StrengthTab.startWorker() end
+		end
+	end
+
+	if s.BossFarmActive and Boss then
+		if Tabs.Boss.AutoKillToggle and type(Tabs.Boss.AutoKillToggle.Set) == "function" then
+			pcall(function() Tabs.Boss.AutoKillToggle:Set(true) end)
+		else
+			Boss.FarmActive = true
+		end
+	end
+
+	if s.ChristmasRunning and Tabs.Boss.Christmas then
+		if Tabs.Boss.Christmas.AutoFarmSwitch and type(Tabs.Boss.Christmas.AutoFarmSwitch.Set) == "function" then
+			pcall(function() Tabs.Boss.Christmas.AutoFarmSwitch:Set(true) end)
+		end
+	end
+
+	w.SavedStates = {}
+end
+
+Tabs.Boss.Wanderer.punchOnce = function(targetPart)
+	local char = PlayerData.Player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if not char or not hum or hum.Health <= 0 or not hrp or not targetPart or not targetPart.Parent then
+		return
+	end
+
+	local followPos = targetPart.Position - targetPart.CFrame.LookVector * 3 + Vector3.new(0, 1.5, 0)
+	hrp.CFrame = CFrame.lookAt(followPos, targetPart.Position)
+	hrp.AssemblyLinearVelocity = Vector3.zero
+	hrp.AssemblyAngularVelocity = Vector3.zero
+
+	local punch = char:FindFirstChild("Punch") or PlayerData.Player.Backpack:FindFirstChild("Punch")
+	if punch and punch.Parent ~= char then
+		hum:EquipTool(punch)
+	end
+
+	local leftHand = char:FindFirstChild("LeftHand")
+	local rightHand = char:FindFirstChild("RightHand")
+
+	pcall(function()
+		if leftHand then
+			firetouchinterest(targetPart, leftHand, 0)
+			firetouchinterest(targetPart, leftHand, 1)
+		end
+		if rightHand then
+			firetouchinterest(targetPart, rightHand, 0)
+			firetouchinterest(targetPart, rightHand, 1)
+		end
+		if punch then
+			punch.Parent = char
+			local atk = punch:FindFirstChild("attackTime")
+			if atk and atk:IsA("ValueBase") then
+				atk.Value = 0
+			end
+			punch:Activate()
+		end
+		Services.muscleEvent:FireServer("punch", "rightHand")
+		Services.muscleEvent:FireServer("punch", "leftHand")
+	end)
+end
+
+Tabs.Boss.Wanderer.holdEForKey = function(duration)
+	local w = Tabs.Boss.Wanderer
+	w.Collecting = true
+	w.StatusLabel.Text = "🔑 Wanderer Status: Holding E for Key (3s)..."
+
+	pcall(function()
+		Services.VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+	end)
+
+	local elapsed = 0
+	local step = 0.05
+	while elapsed < duration and w.Enabled do
+		local keyPart, keyPrompt = w.findKeyDrop()
+		local char = PlayerData.Player.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if keyPart and hrp then
+			hrp.CFrame = CFrame.lookAt(keyPart.Position + Vector3.new(0, 2.5, 0), keyPart.Position)
+			hrp.AssemblyLinearVelocity = Vector3.zero
+			hrp.AssemblyAngularVelocity = Vector3.zero
+			if keyPrompt and keyPrompt:IsA("ProximityPrompt") and keyPrompt.Enabled then
+				pcall(function() fireproximityprompt(keyPrompt) end)
+			end
+		end
+		task.wait(step)
+		elapsed += step
+	end
+
+	pcall(function()
+		Services.VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+	end)
+
+	w.Collecting = false
+end
+
+Tabs.Boss.Wanderer.runHuntCycle = function(model, part)
+	local w = Tabs.Boss.Wanderer
+	if w.Hunting then return end
+
+	w.Hunting = true
+	w.StatusLabel.Text = "🚨 Wanderer Status: Spawned! Pausing farm..."
+	w.pauseOtherActivities()
+
+	while w.Enabled and model and model.Parent and w.getWandererHealth(model) > 0 do
+		local currentPart = w.getWandererPart(model) or part
+		if not currentPart or not currentPart.Parent then break end
+		w.StatusLabel.Text = "🥊 Wanderer Status: Hunting Wanderer..."
+		w.punchOnce(currentPart)
+		task.wait(0.02)
+	end
+
+	local waitDeadline = os.clock() + 4.0
+	while w.Enabled and os.clock() < waitDeadline do
+		local keyPart = w.findKeyDrop()
+		if keyPart then
+			w.holdEForKey(w.HoldKeyTime)
+			break
+		end
+		task.wait(0.15)
+	end
+
+	if w.Enabled and not w.Collecting then
+		local fallbackKey = w.findKeyDrop()
+		if fallbackKey then
+			w.holdEForKey(w.HoldKeyTime)
+		end
+	end
+
+	w.StatusLabel.Text = "🔄 Wanderer Status: Resuming previous farm..."
+	w.resumeOtherActivities()
+	w.Hunting = false
+	if w.Enabled then
+		w.StatusLabel.Text = "👀 Wanderer Status: Waiting for spawn..."
+	end
+end
+
+Tabs.Boss.Wanderer.Switch = Tabs.Boss:AddSwitch("🍪 Auto Kill Gingerbread Wanderer & Keys", function(state)
+	local w = Tabs.Boss.Wanderer
+	w.Enabled = state
+
+	if not state then
+		pcall(function()
+			Services.VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+		end)
+		if w.Hunting then
+			w.Hunting = false
+			w.resumeOtherActivities()
+		end
+		w.StatusLabel.Text = "💤 Wanderer Status: Disabled"
+		return
+	end
+
+	w.StatusLabel.Text = "👀 Wanderer Status: Waiting for spawn..."
+
+	task.spawn(function()
+		while w.Enabled do
+			if not w.Hunting then
+				local model, part = w.findWanderer()
+				if model and part then
+					w.runHuntCycle(model, part)
+				end
+			end
+			task.wait(0.3)
 		end
 	end)
 end)
