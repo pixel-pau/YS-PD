@@ -1,4 +1,4 @@
--- Pırt Yaptım
+-- Pırt Yaptı
 
 local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/SynioxStudios/Syniox-Ui/refs/heads/main/Syniox%20Gui.txt", true))()
 
@@ -3564,16 +3564,19 @@ Tabs.Boss.Christmas.onBossSelected = function(selected)
 	end
 end
 
-Tabs.Boss.Christmas.syncDropdown = function(dropdownObj, list, defaultVal)
+Tabs.Boss.Christmas.forcePopulateDropdown = function(dropdownObj, list, defaultVal)
 	if not dropdownObj then return end
 	pcall(function()
 		if type(dropdownObj.SetOptions) == "function" then
 			dropdownObj:SetOptions(list)
-		elseif type(dropdownObj.Refresh) == "function" then
+		end
+		if type(dropdownObj.Refresh) == "function" then
 			dropdownObj:Refresh(list, true)
-		elseif type(dropdownObj.Update) == "function" then
+		end
+		if type(dropdownObj.Update) == "function" then
 			dropdownObj:Update(list)
-		elseif type(dropdownObj.AddOption) == "function" then
+		end
+		if type(dropdownObj.AddOption) == "function" then
 			if type(dropdownObj.Clear) == "function" then
 				dropdownObj:Clear()
 			end
@@ -3581,7 +3584,18 @@ Tabs.Boss.Christmas.syncDropdown = function(dropdownObj, list, defaultVal)
 				dropdownObj:AddOption(item)
 			end
 		end
-
+		if type(dropdownObj.Options) == "table" then
+			table.clear(dropdownObj.Options)
+			for _, item in ipairs(list) do
+				table.insert(dropdownObj.Options, item)
+			end
+		end
+		if type(dropdownObj.Values) == "table" then
+			table.clear(dropdownObj.Values)
+			for _, item in ipairs(list) do
+				table.insert(dropdownObj.Values, item)
+			end
+		end
 		if defaultVal then
 			if type(dropdownObj.SetValue) == "function" then
 				dropdownObj:SetValue(defaultVal)
@@ -3595,22 +3609,39 @@ Tabs.Boss.Christmas.syncDropdown = function(dropdownObj, list, defaultVal)
 end
 
 local createdDropdown = nil
-local okPrimary = pcall(function()
-	createdDropdown = Tabs.Boss:AddDropdown("🎄 Select Christmas Boss", BossDropdownList, function(selected)
-		Tabs.Boss.Christmas.onBossSelected(selected)
-	end)
+
+local okTable = pcall(function()
+	createdDropdown = Tabs.Boss:AddDropdown("🎄 Select Christmas Boss", {
+		Title = "🎄 Select Christmas Boss",
+		Values = BossDropdownList,
+		Options = BossDropdownList,
+		Default = Tabs.Boss.Christmas.SelectedBoss,
+		Callback = function(selected)
+			Tabs.Boss.Christmas.onBossSelected(selected)
+		end
+	})
 end)
 
-if not okPrimary or not createdDropdown then
-	pcall(function()
-		createdDropdown = Tabs.Boss:AddDropdown("🎄 Select Christmas Boss", function(selected)
+if not okTable or not createdDropdown then
+	local okArgs = pcall(function()
+		createdDropdown = Tabs.Boss:AddDropdown("🎄 Select Christmas Boss", BossDropdownList, function(selected)
 			Tabs.Boss.Christmas.onBossSelected(selected)
-		end, BossDropdownList)
+		end)
 	end)
+	if not okArgs or not createdDropdown then
+		pcall(function()
+			createdDropdown = Tabs.Boss:AddDropdown("🎄 Select Christmas Boss", function(selected)
+				Tabs.Boss.Christmas.onBossSelected(selected)
+			end, BossDropdownList)
+		end)
+	end
 end
 
 Tabs.Boss.Christmas.BossDropdown = createdDropdown
-Tabs.Boss.Christmas.syncDropdown(createdDropdown, BossDropdownList, Tabs.Boss.Christmas.SelectedBoss)
+Tabs.Boss.Christmas.forcePopulateDropdown(createdDropdown, BossDropdownList, Tabs.Boss.Christmas.SelectedBoss)
+task.delay(0.2, function()
+	Tabs.Boss.Christmas.forcePopulateDropdown(Tabs.Boss.Christmas.BossDropdown, BossDropdownList, Tabs.Boss.Christmas.SelectedBoss)
+end)
 
 Tabs.Boss.Christmas.AutoFarmSwitch = Tabs.Boss:AddSwitch("🎄 Auto Kill Christmas Boss", function(state)
 	local boss = Tabs.Boss.Christmas
