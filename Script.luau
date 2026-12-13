@@ -3078,17 +3078,95 @@ Tabs.Boss:AddSwitch("🎁 Auto Collect Chest", function(state)
 end)
 
 Tabs.Boss:AddLabel("")
-Tabs.Boss:AddLabel("👽 Alien Boss Farming").TextSize = 19
+Tabs.Boss:AddLabel("🎄 Christmas Boss Farming").TextSize = 19
 
-Tabs.Boss.Alien = {
+local ChristmasBossConfigs = {
+	["Cookie Crusher"] = {
+		ModelName = "Cookie Crusher",
+		HealthValueName = "christmasBossHealth",
+		MaxHealthValueName = "MaxHealth",
+		HitboxName = "BossDamageHitbox",
+		PunchAnimName = "Punch",
+		KickAnimName = "Stomp",
+		EvadeKickTime = 3.0,
+		EvadePunchTime = 2.0,
+		EvadeDistance = 120,
+		PunchBehindDistance = 30,
+		ChestName = "Chest_CookieCrate_T1"
+	},
+	["Frostfang Yeti"] = {
+		ModelName = "Frostfang Yeti",
+		HealthValueName = "christmasBossHealth",
+		MaxHealthValueName = "MaxHealth",
+		HitboxName = "BossDamageHitbox",
+		PunchAnimName = "Punch",
+		KickAnimName = "Stomp",
+		EvadeKickTime = 3.0,
+		EvadePunchTime = 2.0,
+		EvadeDistance = 120,
+		PunchBehindDistance = 30,
+		ChestName = "Chest_FrostfangChest_T2"
+	},
+	["Peppermint Commander"] = {
+		ModelName = "Peppermint Commander",
+		HealthValueName = "christmasBossHealth",
+		MaxHealthValueName = "MaxHealth",
+		HitboxName = "BossDamageHitbox",
+		PunchAnimName = "Punch",
+		KickAnimName = "Stomp",
+		EvadeKickTime = 3.0,
+		EvadePunchTime = 2.0,
+		EvadeDistance = 120,
+		PunchBehindDistance = 30,
+		ChestName = "Chest_PeppermintChest_T3"
+	},
+	["Krampus Warlord"] = {
+		ModelName = "Krampus Warlord",
+		HealthValueName = "christmasBossHealth",
+		MaxHealthValueName = "MaxHealth",
+		HitboxName = "BossDamageHitbox",
+		PunchAnimName = "Punch",
+		KickAnimName = "Stomp",
+		EvadeKickTime = 3.0,
+		EvadePunchTime = 2.0,
+		EvadeDistance = 120,
+		PunchBehindDistance = 30,
+		ChestName = "Chest_KrampusStrongbox_T4"
+	},
+	["North Star Titan"] = {
+		ModelName = "North Star Titan",
+		HealthValueName = "christmasBossHealth",
+		MaxHealthValueName = "MaxHealth",
+		HitboxName = "BossDamageHitbox",
+		PunchAnimName = "Punch",
+		KickAnimName = "Stomp",
+		EvadeKickTime = 3.0,
+		EvadePunchTime = 2.0,
+		EvadeDistance = 120,
+		PunchBehindDistance = 30,
+		ChestName = "Chest_NorthStarVault_T5"
+	}
+}
+
+local BossDropdownList = {
+	"Cookie Crusher",
+	"Frostfang Yeti",
+	"Peppermint Commander",
+	"Krampus Warlord",
+	"North Star Titan"
+}
+
+Tabs.Boss.Christmas = {
 	runtime = {},
-	BossLabelPrefix = "Alien Boss: ",
-	StatusLabel = Tabs.Boss:AddLabel("Status: Waiting for Alien Boss"),
-	BossLabel = Tabs.Boss:AddLabel("Alien Boss: None"),
+	SelectedBoss = "Cookie Crusher",
+	AutoCollectChest = false,
+	StatusLabel = Tabs.Boss:AddLabel("Status: Waiting for Christmas Boss"),
+	BossLabel = Tabs.Boss:AddLabel("Christmas Boss: None"),
 	HealthLabel = Tabs.Boss:AddLabel("Health: 0 / 0"),
-	NextBossLabel = Tabs.Boss:AddLabel("Next Alien Boss: Waiting for spawn"),
+	NextBossLabel = Tabs.Boss:AddLabel("Next Christmas Boss: Waiting for spawn"),
 	Data = {
 		Running = false,
+		CollectingChest = false,
 		Generation = 0,
 		Phase = "Waiting",
 		PunchInterval = 0.01,
@@ -3096,44 +3174,72 @@ Tabs.Boss.Alien = {
 		AttackSequence = nil,
 		EvadeUntil = 0,
 		EvadeType = nil,
-		EvadeDistance = 120,
-		PunchBehindDistance = 30,
 		Target = nil
 	}
 }
 
-Tabs.Boss.Alien.getBossHealth = function(model)
-	if not model then return 0 end
-	local healthVal = model:FindFirstChild("alienBossHealth") or model:FindFirstChild("Health")
+Tabs.Boss.Christmas.getConfig = function(bossKey)
+	return ChristmasBossConfigs[bossKey or Tabs.Boss.Christmas.SelectedBoss] or ChristmasBossConfigs["Cookie Crusher"]
+end
+
+Tabs.Boss.Christmas.getBossHealth = function(model, cfg)
+	if not model or not model.Parent then return 0 end
+	cfg = cfg or Tabs.Boss.Christmas.getConfig()
+
+	local healthVal = model:FindFirstChild(cfg.HealthValueName)
+		or model:FindFirstChild("christmasBossHealth")
+		or model:FindFirstChild("Health")
 	if healthVal and healthVal:IsA("ValueBase") then
 		return tonumber(healthVal.Value) or 0
 	end
-	return tonumber(model:GetAttribute("Health")) or 0
+
+	return tonumber(model:GetAttribute(cfg.HealthValueName))
+		or tonumber(model:GetAttribute("christmasBossHealth"))
+		or tonumber(model:GetAttribute("Health"))
+		or 0
 end
 
-Tabs.Boss.Alien.getBossMaxHealth = function(model)
-	if not model then return 0 end
-	local maxHealthVal = model:FindFirstChild("MaxHealth")
+Tabs.Boss.Christmas.getBossMaxHealth = function(model, cfg)
+	if not model or not model.Parent then return 0 end
+	cfg = cfg or Tabs.Boss.Christmas.getConfig()
+
+	local maxHealthVal = model:FindFirstChild(cfg.MaxHealthValueName) or model:FindFirstChild("MaxHealth")
 	if maxHealthVal and maxHealthVal:IsA("ValueBase") then
 		return tonumber(maxHealthVal.Value) or 100
 	end
-	return tonumber(model:GetAttribute("MaxHealth")) or 100
+
+	return tonumber(model:GetAttribute(cfg.MaxHealthValueName))
+		or tonumber(model:GetAttribute("MaxHealth"))
+		or 100
 end
 
-Tabs.Boss.Alien.findActiveBoss = function()
+Tabs.Boss.Christmas.getBossHitbox = function(model, cfg)
+	if not model or not model.Parent then return nil end
+	cfg = cfg or Tabs.Boss.Christmas.getConfig()
+
+	local hitbox = model:FindFirstChild(cfg.HitboxName, true)
+		or model:FindFirstChild("BossDamageHitbox", true)
+		or model.PrimaryPart
+		or model:FindFirstChild("RootPart")
+		or model:FindFirstChild("HumanoidRootPart")
+		or model:FindFirstChild("Head")
+
+	return (hitbox and hitbox:IsA("BasePart")) and hitbox or nil
+end
+
+Tabs.Boss.Christmas.findActiveBoss = function(selectedName)
+	local targetName = selectedName or Tabs.Boss.Christmas.SelectedBoss
+	local cfg = Tabs.Boss.Christmas.getConfig(targetName)
 	local character = PlayerData.Player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local bestModel, bestHitbox, closestDistance = nil, nil, math.huge
 
 	local function scanFolder(parent)
 		for _, child in ipairs(parent:GetChildren()) do
-			if child:IsA("Model") and (child.Name == "Alien Boss" or string.find(child.Name, "Alien")) then
-				local health = Tabs.Boss.Alien.getBossHealth(child)
-				if health > 0 then
-					local candidateHitbox = child:FindFirstChild("BossDamageHitbox", true)
-						or child.PrimaryPart or child:FindFirstChild("HumanoidRootPart") or child:FindFirstChild("Head")
-					
-					if candidateHitbox and candidateHitbox:IsA("BasePart") then
+			if child:IsA("Model") and (child.Name == cfg.ModelName or child.Name == targetName or string.find(string.lower(child.Name), string.lower(targetName), 1, true)) then
+				if Tabs.Boss.Christmas.getBossHealth(child, cfg) > 0 then
+					local candidateHitbox = Tabs.Boss.Christmas.getBossHitbox(child, cfg)
+					if candidateHitbox then
 						local distance = root and (root.Position - candidateHitbox.Position).Magnitude or 0
 						if not bestModel or distance < closestDistance then
 							bestModel, bestHitbox, closestDistance = child, candidateHitbox, distance
@@ -3153,34 +3259,131 @@ Tabs.Boss.Alien.findActiveBoss = function()
 	return bestModel, bestHitbox
 end
 
+Tabs.Boss.Christmas.findChest = function(cfg)
+	cfg = cfg or Tabs.Boss.Christmas.getConfig()
+	local chestName = cfg.ChestName
+	if not chestName or chestName == "" then return nil, nil end
+
+	local christmasGym = workspace:FindFirstChild("ChristmasGym")
+	local searchRoots = {
+		christmasGym and christmasGym:FindFirstChild("Map") and christmasGym.Map:FindFirstChild("Landmarks"),
+		christmasGym and christmasGym:FindFirstChild("Map"),
+		christmasGym and christmasGym:FindFirstChild("Markers"),
+		workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Landmarks"),
+		workspace:FindFirstChild("Map"),
+		workspace:FindFirstChild("Markers"),
+		workspace
+	}
+
+	local chestObj = nil
+	for _, rootFolder in ipairs(searchRoots) do
+		if rootFolder then
+			chestObj = rootFolder:FindFirstChild(chestName, true)
+			if chestObj then break end
+		end
+	end
+
+	if not chestObj then return nil, nil end
+
+	local part = nil
+	if chestObj:IsA("BasePart") then
+		part = chestObj
+	elseif chestObj:IsA("Model") then
+		part = chestObj.PrimaryPart
+			or chestObj:FindFirstChild("RootPart", true)
+			or chestObj:FindFirstChildWhichIsA("BasePart", true)
+	else
+		part = chestObj:FindFirstChildWhichIsA("BasePart", true)
+	end
+
+	local prompt = chestObj:FindFirstChildWhichIsA("ProximityPrompt", true)
+	return part, prompt
+end
+
+Tabs.Boss.Christmas.pressKeyE = function()
+	pcall(function()
+		local vim = game:GetService("VirtualInputManager")
+		vim:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+		task.wait(0.08)
+		vim:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+	end)
+end
+
+Tabs.Boss.Christmas.collectChest = function(cfg)
+	local boss = Tabs.Boss.Christmas
+	cfg = cfg or boss.getConfig()
+	local chestPart, prompt = boss.findChest(cfg)
+	if not chestPart then return false end
+
+	local char = PlayerData.Player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+	if not hrp or not humanoid or humanoid.Health <= 0 then return false end
+
+	boss.Data.CollectingChest = true
+	boss.StatusLabel.Text = "Status: Collecting " .. cfg.ChestName
+
+	hrp.CFrame = CFrame.lookAt(chestPart.Position + Vector3.new(0, 3, 0), chestPart.Position)
+	hrp.AssemblyLinearVelocity = Vector3.zero
+	hrp.AssemblyAngularVelocity = Vector3.zero
+	task.wait(0.25)
+
+	local triggered = false
+	if prompt and prompt:IsA("ProximityPrompt") and prompt.Enabled then
+		pcall(function()
+			fireproximityprompt(prompt)
+			triggered = true
+		end)
+	end
+
+	if not triggered then
+		boss.pressKeyE()
+	end
+
+	task.wait(0.4)
+	boss.Data.CollectingChest = false
+	return true
+end
+
 task.spawn(function()
 	while true do
-		local model = Tabs.Boss.Alien.Data.Target
-		if not model or not model.Parent or Tabs.Boss.Alien.getBossHealth(model) <= 0 then
-			model = Tabs.Boss.Alien.findActiveBoss()
+		local boss = Tabs.Boss.Christmas
+		local cfg = boss.getConfig()
+		local model = boss.Data.Target
+
+		if not model or not model.Parent or boss.getBossHealth(model, cfg) <= 0 then
+			model = boss.findActiveBoss(boss.SelectedBoss)
+			boss.Data.Target = model
 		end
+
 		if model then
-			Tabs.Boss.Alien.BossLabel.Text = "Alien Boss: " .. model.Name
-			Tabs.Boss.Alien.HealthLabel.Text = "Health: " .. formatNumber(Tabs.Boss.Alien.getBossHealth(model))
-				.. " / " .. formatNumber(Tabs.Boss.Alien.getBossMaxHealth(model))
-			Tabs.Boss.Alien.NextBossLabel.Text = "Next Alien Boss: Current boss active"
+			local hp = boss.getBossHealth(model, cfg)
+			local maxHp = boss.getBossMaxHealth(model, cfg)
+			boss.BossLabel.Text = "Christmas Boss: " .. model.Name
+			boss.HealthLabel.Text = "Health: " .. formatNumber(hp) .. " / " .. formatNumber(maxHp)
+			boss.NextBossLabel.Text = "Next Christmas Boss: Current boss active"
 		else
-			Tabs.Boss.Alien.BossLabel.Text = "Alien Boss: None"
-			Tabs.Boss.Alien.HealthLabel.Text = "Health: 0 / 0"
-			Tabs.Boss.Alien.NextBossLabel.Text = "Next Alien Boss: Waiting for spawn"
+			boss.Data.Target = nil
+			boss.BossLabel.Text = "Christmas Boss: None"
+			boss.HealthLabel.Text = "Health: 0 / 0"
+			boss.NextBossLabel.Text = "Next Christmas Boss: Waiting for spawn"
 		end
+
 		task.wait(0.25)
 	end
 end)
 
-Tabs.Boss.Alien.getBossHeadPosition = function(model, hitbox)
+Tabs.Boss.Christmas.getBossHeadPosition = function(model, hitbox)
 	local head = model:FindFirstChild("Head", true) or model:FindFirstChild("head", true)
-	if head and head:IsA("BasePart") then return head.Position end
+	if head and head:IsA("BasePart") then
+		return head.Position
+	end
 	return hitbox.Position + Vector3.new(0, hitbox.Size.Y * 0.35, 0)
 end
 
-Tabs.Boss.Alien.evadeAttack = function(boss, model, hitbox, root)
+Tabs.Boss.Christmas.evadeAttack = function(boss, model, hitbox, root)
 	local now = os.clock()
+	local cfg = boss.getConfig()
 
 	local sequence = model:GetAttribute("BossAttackSequence")
 	local attackKind = model:GetAttribute("BossAttackKind")
@@ -3189,11 +3392,13 @@ Tabs.Boss.Alien.evadeAttack = function(boss, model, hitbox, root)
 		boss.Data.AttackSequence = sequence
 		if typeof(attackKind) == "string" then
 			local kindLower = string.lower(attackKind)
-			if string.find(kindLower, "kick", 1, true) or string.find(kindLower, "stomp", 1, true) or string.find(kindLower, "m2", 1, true) then
-				boss.Data.EvadeUntil = now + 3.0
+			if string.find(kindLower, "stomp", 1, true)
+				or string.find(kindLower, "kick", 1, true)
+				or string.find(kindLower, "m2", 1, true) then
+				boss.Data.EvadeUntil = now + cfg.EvadeKickTime
 				boss.Data.EvadeType = "Kick"
 			else
-				boss.Data.EvadeUntil = now + 2.0 -- M1 / Yumruk için bekleme süresi 2 saniye yapıldı
+				boss.Data.EvadeUntil = now + cfg.EvadePunchTime
 				boss.Data.EvadeType = "M1"
 			end
 		end
@@ -3202,21 +3407,26 @@ Tabs.Boss.Alien.evadeAttack = function(boss, model, hitbox, root)
 	local animController = model:FindFirstChildOfClass("AnimationController")
 	local animator = animController and animController:FindFirstChildOfClass("Animator")
 	if animator then
-		local m1Obj = animController:FindFirstChild("M1Attack")
-		local m2Obj = animController:FindFirstChild("M2Kick")
-		local m1Id = m1Obj and m1Obj:IsA("Animation") and m1Obj.AnimationId or ""
-		local m2Id = m2Obj and m2Obj:IsA("Animation") and m2Obj.AnimationId or ""
+		local punchObj = animController and animController:FindFirstChild(cfg.PunchAnimName)
+		local stompObj = animController and animController:FindFirstChild(cfg.KickAnimName)
+		local punchId = (punchObj and punchObj:IsA("Animation")) and punchObj.AnimationId or ""
+		local stompId = (stompObj and stompObj:IsA("Animation")) and stompObj.AnimationId or ""
 
 		for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
 			if track.IsPlaying then
-				local trackId = track.Animation and track.Animation.AnimationId or ""
+				local trackId = (track.Animation and track.Animation.AnimationId) or ""
 				local trackName = string.lower(track.Name)
-				if (m2Id ~= "" and trackId == m2Id) or string.find(trackName, "m2", 1, true) or string.find(trackName, "kick", 1, true) then
-					boss.Data.EvadeUntil = now + 3.0
+				if (stompId ~= "" and trackId == stompId)
+					or string.find(trackName, "stomp", 1, true)
+					or string.find(trackName, "kick", 1, true)
+					or string.find(trackName, "m2", 1, true) then
+					boss.Data.EvadeUntil = now + cfg.EvadeKickTime
 					boss.Data.EvadeType = "Kick"
 					break
-				elseif (m1Id ~= "" and trackId == m1Id) or string.find(trackName, "m1", 1, true) then
-					boss.Data.EvadeUntil = now + 2.0 -- Animasyon algılandığında M1 için 2 saniye arkada kalır
+				elseif (punchId ~= "" and trackId == punchId)
+					or string.find(trackName, "punch", 1, true)
+					or string.find(trackName, "m1", 1, true) then
+					boss.Data.EvadeUntil = now + cfg.EvadePunchTime
 					boss.Data.EvadeType = "M1"
 					break
 				end
@@ -3224,39 +3434,52 @@ Tabs.Boss.Alien.evadeAttack = function(boss, model, hitbox, root)
 		end
 	end
 
-	if now < boss.Data.EvadeUntil then
+	if now < boss.Data.EvadeUntil and boss.Data.EvadeType then
 		if boss.Data.EvadeType == "Kick" then
 			local center = hitbox.Position
 			local direction = Vector3.new(root.Position.X - center.X, 0, root.Position.Z - center.Z)
 			if direction.Magnitude < 1 then
 				direction = Vector3.new(-hitbox.CFrame.LookVector.X, 0, -hitbox.CFrame.LookVector.Z)
 			end
-			if direction.Magnitude < 1 then direction = Vector3.new(0, 0, 1) end
-			local safePosition = center + direction.Unit * boss.Data.EvadeDistance + Vector3.new(0, 15, 0)
+			if direction.Magnitude < 1 then
+				direction = Vector3.new(0, 0, 1)
+			end
+			local safePosition = center + direction.Unit * cfg.EvadeDistance + Vector3.new(0, 15, 0)
 			root.CFrame = CFrame.lookAt(safePosition, center)
 			root.AssemblyLinearVelocity = Vector3.zero
 			root.AssemblyAngularVelocity = Vector3.zero
-			boss.StatusLabel.Text = "Status: Dodging Kick"
+			boss.StatusLabel.Text = "Status: Dodging Stomp"
 			return "Kick"
 		elseif boss.Data.EvadeType == "M1" then
-			local center = Tabs.Boss.Alien.getBossHeadPosition(model, hitbox)
+			local center = Tabs.Boss.Christmas.getBossHeadPosition(model, hitbox)
 			local direction = Vector3.new(hitbox.CFrame.LookVector.X, 0, hitbox.CFrame.LookVector.Z)
-			if direction.Magnitude < 1 then direction = Vector3.new(0, 0, 1) end
-			local safePosition = center - direction.Unit * boss.Data.PunchBehindDistance
+			if direction.Magnitude < 1 then
+				direction = Vector3.new(0, 0, 1)
+			end
+			local safePosition = center - direction.Unit * cfg.PunchBehindDistance
 			root.CFrame = CFrame.lookAt(safePosition, center)
 			root.AssemblyLinearVelocity = Vector3.zero
 			root.AssemblyAngularVelocity = Vector3.zero
-			boss.StatusLabel.Text = "Status: Dodging M1"
+			boss.StatusLabel.Text = "Status: Dodging Punch"
 			return "M1"
 		end
 	end
 
-	boss.Data.EvadeType = nil
+	if boss.Data.EvadeType ~= nil then
+		boss.Data.EvadeType = nil
+		if boss.Data.Running and not boss.Data.CollectingChest then
+			boss.StatusLabel.Text = "Status: Fighting " .. boss.SelectedBoss
+		end
+	end
+
 	return nil
 end
 
-Tabs.Boss.Alien.attack = function(target)
-	if not target or not target.Parent then return end
+Tabs.Boss.Christmas.attack = function(target)
+	local boss = Tabs.Boss.Christmas
+	local cfg = boss.getConfig()
+	if not target or not target.Parent or boss.getBossHealth(target, cfg) <= 0 then return end
+
 	local char = PlayerData.Player.Character
 	if not char then return end
 	local humanoid = char:FindFirstChildOfClass("Humanoid")
@@ -3264,19 +3487,20 @@ Tabs.Boss.Alien.attack = function(target)
 	local root = char:FindFirstChild("HumanoidRootPart")
 	if not root then return end
 
-	local hitbox = target:FindFirstChild("BossDamageHitbox", true)
-		or target.PrimaryPart or target:FindFirstChild("HumanoidRootPart")
-	if not hitbox or not hitbox:IsA("BasePart") then return end
+	local hitbox = boss.getBossHitbox(target, cfg)
+	if not hitbox then return end
 
-	local evadeMode = Tabs.Boss.Alien.evadeAttack(Tabs.Boss.Alien, target, hitbox, root)
+	local evadeMode = boss.evadeAttack(boss, target, hitbox, root)
 	if evadeMode == "Kick" then return end
 
 	local punch = char:FindFirstChild("Punch") or PlayerData.Player.Backpack:FindFirstChild("Punch")
-	if punch and punch.Parent ~= char then humanoid:EquipTool(punch) end
-	
+	if punch and punch.Parent ~= char then
+		humanoid:EquipTool(punch)
+	end
+
 	if evadeMode ~= "M1" then
-		local center = Tabs.Boss.Alien.getBossHeadPosition(target, hitbox)
-		root.CFrame = CFrame.lookAt(center, center + hitbox.CFrame.LookVector)
+		local center = boss.getBossHeadPosition(target, hitbox)
+		root.CFrame = CFrame.lookAt(center, hitbox.Position)
 	end
 	root.AssemblyLinearVelocity = Vector3.zero
 	root.AssemblyAngularVelocity = Vector3.zero
@@ -3295,95 +3519,120 @@ Tabs.Boss.Alien.attack = function(target)
 		end
 	end)
 
-	if os.clock() - Tabs.Boss.Alien.Data.LastPunch >= Tabs.Boss.Alien.Data.PunchInterval then
-		Tabs.Boss.Alien.Data.LastPunch = os.clock()
+	local now = os.clock()
+	if now - boss.Data.LastPunch >= boss.Data.PunchInterval then
+		boss.Data.LastPunch = now
 		pcall(function()
 			if punch then
 				punch.Parent = char
-				if punch:FindFirstChild("attackTime") then 
-					punch.attackTime.Value = 0 
+				local attackTime = punch:FindFirstChild("attackTime")
+				if attackTime and attackTime:IsA("ValueBase") then
+					attackTime.Value = 0
 				end
 				punch:Activate()
 			end
-			Services.muscleEvent:FireServer("punch", "rightHand")
-			Services.muscleEvent:FireServer("punch", "leftHand")
 			Services.muscleEvent:FireServer("punch", "rightHand")
 			Services.muscleEvent:FireServer("punch", "leftHand")
 		end)
 	end
 end
 
-Tabs.Boss.Alien.AutoFarmSwitch = Tabs.Boss:AddSwitch("👽 Auto Kill Alien Boss", function(state)
-	Tabs.Boss.Alien.Data.Running = state
-	Tabs.Boss.Alien.Data.Generation += 1
-	
+Tabs.Boss.Christmas.BossDropdown = Tabs.Boss:AddDropdown("🎄 Select Christmas Boss", BossDropdownList, function(selected)
+	if type(selected) == "table" then
+		selected = selected[1]
+	end
+	if not selected or selected == "" then return end
+
+	local boss = Tabs.Boss.Christmas
+	boss.SelectedBoss = selected
+	boss.Data.Target = nil
+	boss.Data.EvadeType = nil
+	boss.Data.AttackSequence = nil
+	boss.Data.Generation += 1
+
+	if boss.Data.Running then
+		boss.StatusLabel.Text = "Status: Switching to " .. selected
+	end
+end)
+
+Tabs.Boss.Christmas.AutoFarmSwitch = Tabs.Boss:AddSwitch("🎄 Auto Kill Christmas Boss", function(state)
+	local boss = Tabs.Boss.Christmas
+	boss.Data.Running = state
+	boss.Data.Generation += 1
+
 	if not state then
-		Tabs.Boss.Alien.Data.Target = nil
-		Tabs.Boss.Alien.Data.Phase = "Waiting"
-		Tabs.Boss.Alien.StatusLabel.Text = "Status: Disabled"
+		boss.Data.Phase = "Waiting"
+		boss.Data.EvadeType = nil
+		boss.StatusLabel.Text = "Status: Disabled"
 		return
 	end
 
 	task.spawn(function(generation)
-		while Tabs.Boss.Alien.Data.Running and Tabs.Boss.Alien.Data.Generation == generation do
+		while boss.Data.Running and boss.Data.Generation == generation do
 			pcall(function()
-				local targetModel, targetHitbox = Tabs.Boss.Alien.findActiveBoss()
+				local cfg = boss.getConfig()
+				local targetModel = boss.Data.Target
+				local wasAliveTarget = targetModel ~= nil
+
+				if not targetModel or not targetModel.Parent or boss.getBossHealth(targetModel, cfg) <= 0 then
+					if wasAliveTarget and boss.AutoCollectChest and cfg.ChestName then
+						boss.collectChest(cfg)
+					end
+
+					targetModel = boss.findActiveBoss(boss.SelectedBoss)
+					boss.Data.Target = targetModel
+				end
+
 				if targetModel then
-					Tabs.Boss.Alien.Data.Target = targetModel
-					Tabs.Boss.Alien.Data.Phase = "Fighting"
-					
-					if PlayerData.Player.Character
-						and PlayerData.Player.Character:FindFirstChildOfClass("Humanoid")
-						and PlayerData.Player.Character:FindFirstChildOfClass("Humanoid").Health > 0 then
-						
-						if not string.find(Tabs.Boss.Alien.StatusLabel.Text, "Dodging") then
-							Tabs.Boss.Alien.StatusLabel.Text = "Status: Fighting Alien Boss"
+					boss.Data.Phase = "Fighting"
+
+					local char = PlayerData.Player.Character
+					local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+					if humanoid and humanoid.Health > 0 then
+						if not boss.Data.EvadeType and not boss.Data.CollectingChest then
+							boss.StatusLabel.Text = "Status: Fighting " .. boss.SelectedBoss
 						end
-						
-						Tabs.Boss.Alien.attack(targetModel)
+						boss.attack(targetModel)
 					else
-						Tabs.Boss.Alien.StatusLabel.Text = "Status: Waiting for Respawn"
+						boss.StatusLabel.Text = "Status: Waiting for Respawn"
 					end
 				else
-					Tabs.Boss.Alien.Data.Target = nil
-					Tabs.Boss.Alien.Data.Phase = "Waiting"
-					Tabs.Boss.Alien.StatusLabel.Text = "Status: Waiting for Alien Boss"
-				end
-			end)
-			task.wait(Tabs.Boss.Alien.Data.Target and 0.01 or 0.25)
-		end
-	end, Tabs.Boss.Alien.Data.Generation)
-end)
-
-Tabs.Boss.Alien.AutoCollectSwitch = Tabs.Boss:AddSwitch("🎁 Auto Collect Alien Chest", function(state)
-	Tabs.Boss.Alien.AutoCollectChest = state
-	if not state then return end
-
-	task.spawn(function()
-		while Tabs.Boss.Alien.AutoCollectChest do
-			pcall(function()
-				if not Tabs.Boss.Alien.Data.Target or Tabs.Boss.Alien.getBossHealth(Tabs.Boss.Alien.Data.Target) <= 0 then
-					local chestFolder = workspace:FindFirstChild("Alien Chest")
-					if chestFolder then
-						local prompt = chestFolder:FindFirstChild("alienBossChestPrompt", true)
-						local rootPart = chestFolder:FindFirstChild("RootPart") or chestFolder.PrimaryPart
-
-						local char = PlayerData.Player.Character
-						local hrp = char and char:FindFirstChild("HumanoidRootPart")
-
-						if rootPart and hrp then
-							hrp.CFrame = CFrame.new(rootPart.Position + Vector3.new(0, 3, 0), rootPart.Position)
-							task.wait(0.2)
-
-							if prompt and prompt:IsA("ProximityPrompt") then
-								fireproximityprompt(prompt)
-							end
-							task.wait(0.5)
-						end
+					boss.Data.Target = nil
+					boss.Data.Phase = "Waiting"
+					if not boss.Data.CollectingChest then
+						boss.StatusLabel.Text = "Status: Waiting for " .. boss.SelectedBoss
 					end
 				end
 			end)
-			task.wait(0.5)
+
+			task.wait(boss.Data.Target and 0.01 or 0.25)
+		end
+	end, boss.Data.Generation)
+end)
+
+Tabs.Boss.Christmas.AutoCollectSwitch = Tabs.Boss:AddSwitch("🎁 Auto Collect Christmas Chest", function(state)
+	local boss = Tabs.Boss.Christmas
+	boss.AutoCollectChest = state
+	if not state then
+		boss.Data.CollectingChest = false
+		return
+	end
+
+	task.spawn(function()
+		while boss.AutoCollectChest do
+			pcall(function()
+				local cfg = boss.getConfig()
+				local activeBoss = boss.Data.Target
+				local bossAlive = activeBoss and activeBoss.Parent and boss.getBossHealth(activeBoss, cfg) > 0
+
+				if not bossAlive and not boss.Data.Running then
+					local found = boss.findActiveBoss(boss.SelectedBoss)
+					if not found then
+						boss.collectChest(cfg)
+					end
+				end
+			end)
+			task.wait(0.6)
 		end
 	end)
 end)
