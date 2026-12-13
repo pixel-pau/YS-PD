@@ -95,7 +95,7 @@ local window = library:AddWindow("Syniox Public | Muscle Legends || HELLO - ".. 
         Color3.fromRGB(10, 10, 10), 
         Color3.fromRGB(20, 20, 20)
     }, 
-    background_transparency = 0.1, 
+    background_transparency = 0, 
     main_color = Color3.fromRGB(160, 0, 0), 
     min_size = Vector2.new(520, 330), 
     can_resize = true 
