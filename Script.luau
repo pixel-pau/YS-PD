@@ -1,6 +1,6 @@
 -- Pırt Yaptım
 
-local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/SynioxStudios/Syniox-Ui/refs/heads/main/Syniox%20Gui.txt", true))()
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/SynioxStudios/Syniox-Ui/refs/heads/main/GUI.txt", true))()
 
 local Services = {
     Players = game:GetService("Players"),
