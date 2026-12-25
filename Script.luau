@@ -83,7 +83,7 @@ local State = {
     autoFortuneWheelActive = false
 }
 
-local window = library:AddWindow("Syniox Public | Muscle Legends || HELLO - ".. PlayerData.DisplayName, {
+local window = library:AddWindow("Morvath Hub | Muscle Legends || HELLO - ".. PlayerData.DisplayName, {
     title_bar = {
         Color3.fromRGB(160, 0, 0), 
         Color3.fromRGB(40, 0, 0),  
@@ -4503,47 +4503,6 @@ Tabs.Misc:AddButton("📦 Auto Claim Chest", function()
     claimChests()
 end)
 
-local blockedFrames = {
-	"strengthFrame",
-	"durabilityFrame",
-	"agilityFrame",
-	"evilKarmaFrame",
-	"goodKarmaFrame",
-}
-
-local frameSwitch = Tabs.Rebirths:AddSwitch("👁️‍🗨️ Hide All Frames", function(bool)
-	if bool then
-		for _, name in ipairs(blockedFrames) do
-			local frame = Services.ReplicatedStorage:FindFirstChild(name)
-			if frame and frame:IsA("GuiObject") then
-				frame.Visible = false
-			end
-		end
-
-		if not State.frameMonitorConnection then
-			State.frameMonitorConnection = Services.ReplicatedStorage.ChildAdded:Connect(function(child)
-				for _, name in ipairs(blockedFrames) do
-					if child.Name == name and child:IsA("GuiObject") then
-						child.Visible = false
-					end
-				end
-			end)
-		end
-	else
-		for _, name in ipairs(blockedFrames) do
-			local frame = Services.ReplicatedStorage:FindFirstChild(name)
-			if frame and frame:IsA("GuiObject") then
-				frame.Visible = true
-			end
-		end
-
-		if State.frameMonitorConnection then
-			State.frameMonitorConnection:Disconnect()
-			State.frameMonitorConnection = nil
-		end
-	end
-end)
-frameSwitch:Set(false)
 
 Tabs.Misc:AddButton("🚀 FPS Booster", function()
     local lighting = Services.Lighting
@@ -4569,7 +4528,7 @@ Tabs.Misc:AddButton("🚀 FPS Booster", function()
     end
 
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "FPS Boosted & Lighting Balanced!",
         Duration = 3
     })
@@ -4609,7 +4568,7 @@ Tabs.Misc:AddSwitch("⏳ Anti Afk", function(Value)
         local Title = Instance.new("TextLabel", MainFrame)
         Title.Size = UDim2.new(1, -40, 0, 40)
         Title.Position = UDim2.new(0, 15, 0, 0)
-        Title.Text = "SYNIOX | AFK"
+        Title.Text = "MORVATH | AFK"
         Title.TextColor3 = Color3.fromRGB(255, 255, 255)
         Title.Font = Enum.Font.GothamBold
         Title.TextSize = 13
@@ -4789,7 +4748,7 @@ scriptFolder:AddButton("⚡ Infinite Yield", function()
     loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Infinite Yield Loaded!",
         Duration = 3
     })
@@ -4799,7 +4758,7 @@ scriptFolder:AddButton("🕺 Emote Script", function()
     loadstring(game:HttpGet("https://raw.githubusercontent.com/7yd7/Hub/refs/heads/Branch/GUIS/Emotes.lua"))()
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub V2",
+        Title = "Morvath Hub",
         Text = "Emote Script Activated!",
         Duration = 5
     })
@@ -5024,7 +4983,7 @@ Tabs.Teleport:AddButton("🏠 Spawn", function()
     humanoidRootPart.CFrame = CFrame.new(2, 8, 115)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Spawn",
         Duration = 2
     })
@@ -5036,7 +4995,7 @@ Tabs.Teleport:AddButton("🔮 Secret Area", function()
     humanoidRootPart.CFrame = CFrame.new(1947, 2, 6191)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Secret Area",
         Duration = 2
     })
@@ -5048,7 +5007,7 @@ Tabs.Teleport:AddButton("🏝️ Tiny Island", function()
     humanoidRootPart.CFrame = CFrame.new(-34, 7, 1903)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Tiny Island",
         Duration = 2
     })
@@ -5060,7 +5019,7 @@ Tabs.Teleport:AddButton("❄️ Frozen Island", function()
     humanoidRootPart.CFrame = CFrame.new(-2600.00244, 3.67686558, -403.884369, 0.0873617008, 1.0482899e-09, 0.99617666, 3.07204253e-08, 1, -3.7464023e-09, -0.99617666, 3.09302628e-08, 0.0873617008)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Frozen Island",
         Duration = 2
     })
@@ -5072,7 +5031,7 @@ Tabs.Teleport:AddButton("⚡ Mythical Island", function()
     humanoidRootPart.CFrame = CFrame.new(2255, 7, 1071)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Mythical Island",
         Duration = 2
     })
@@ -5084,7 +5043,7 @@ Tabs.Teleport:AddButton("🔥 Hell Island", function()
     humanoidRootPart.CFrame = CFrame.new(-6768, 7, -1287)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Hell Island",
         Duration = 2
     })
@@ -5096,7 +5055,7 @@ Tabs.Teleport:AddButton("🛡️ Legend Island", function()
     humanoidRootPart.CFrame = CFrame.new(4604, 991, -3887)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Legend Island",
         Duration = 2
     })
@@ -5108,7 +5067,7 @@ Tabs.Teleport:AddButton("👑 Muscle King", function()
     humanoidRootPart.CFrame = CFrame.new(-8646, 17, -5738)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Muscle King",
         Duration = 2
     })
@@ -5120,7 +5079,7 @@ Tabs.Teleport:AddButton("🌴 Jungle Island", function()
     humanoidRootPart.CFrame = CFrame.new(-8659, 6, 2384)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Jungle Island",
         Duration = 2
     })
@@ -5132,7 +5091,7 @@ Tabs.Teleport:AddButton("⚙️ Industrial Gym", function()
     humanoidRootPart.CFrame = CFrame.new(-5350, 57, 4929)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Industrial Gym",
         Duration = 2
     })
@@ -5146,7 +5105,7 @@ Tabs.Teleport:AddButton("⚔️ Brawl Regular", function()
     humanoidRootPart.CFrame = CFrame.new(-1849, 20, -6335)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Brawl Regular",
         Duration = 2
     })
@@ -5158,7 +5117,7 @@ Tabs.Teleport:AddButton("🏜️ Brawl Desert", function()
     humanoidRootPart.CFrame = CFrame.new(960, 17, -7398)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Brawl Desert",
         Duration = 2
     })
@@ -5170,16 +5129,16 @@ Tabs.Teleport:AddButton("🌋 Brawl Lava", function()
     humanoidRootPart.CFrame = CFrame.new(4471, 119, -8836)
     
     Services.StarterGui:SetCore("SendNotification", {
-        Title = "Syniox Hub",
+        Title = "Morvath Hub",
         Text = "Teleported to Brawl Lava",
         Duration = 2
     })
 end)
 
-local title = Tabs.Credits:AddLabel("✨ Syniox Hub V2")
+local title = Tabs.Credits:AddLabel("✨ Morvath Hub")
 title.TextColor3 = Color3.fromRGB(255, 215, 0)
 
-local dev = Tabs.Credits:AddLabel("👤 Developer: Yusuf")
+local dev = Tabs.Credits:AddLabel("👤 Developer: RuLing")
 dev.TextColor3 = Color3.fromRGB(255, 50, 50)
 
 Tabs.Credits:AddLabel("--------------------------")
@@ -5198,13 +5157,13 @@ useMsg.TextColor3 = Color3.fromRGB(255, 255, 255)
 Tabs.Credits:AddLabel("👇 My Discord Server Link Here")
 
 Tabs.Credits:AddButton("Discord Link", function()
-    setclipboard("https://discord.gg/DbAU5Z6HPd")
+    setclipboard("https://discord.gg/sTs9wXas9G")
 end)
 
 Tabs.Credits:AddLabel(" ")
 Tabs.Credits:AddLabel("==================================")
 
-local bigTitle = Tabs.Credits:AddLabel("🚀 SYNIOX HUB V3 🚀")
+local bigTitle = Tabs.Credits:AddLabel("🚀 MORVATH HUB 🚀")
 
 pcall(function()
     bigTitle.TextSize = 25
