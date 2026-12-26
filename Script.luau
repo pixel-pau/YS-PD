@@ -1813,110 +1813,47 @@ Tabs.FastFarming:AddLabel("----------------------------")
 local FastFarming = Tabs.FastFarming
 
 local PETS = {
-    ["Omega Overlord"] = {
-        repSpeed = 20,
-        strength = 0,
-        durability = 0,
-        rebirth = 0,
-    },
+    ["Celestial Polaris Kitsune"] = { repSpeed = 0,  strength = 0,  durability = 0,  rebirth = 2 },
+    ["Eclipse Devourer"]          = { repSpeed = 0,  strength = 0,  durability = 0,  rebirth = 2 },
+    ["Titanium Hydra"]            = { repSpeed = 0,  strength = 0,  durability = 0,  rebirth = 2 },
+    ["Tribal Overlord"]           = { repSpeed = 0,  strength = 0,  durability = 0,  rebirth = 2 },
 
-    ["Swift Samurai"] = {
-        repSpeed = 15,
-        strength = 0,
-        durability = 0,
-        rebirth = 0,
-    },
-
-    ["Powercore Hound"] = {
-        repSpeed = 0,
-        strength = 25,
-        durability = 15,
-        rebirth = 0,
-    },
-
-    ["Titanium Hydra"] = {
-        repSpeed = 0,
-        strength = 0,
-        durability = 0,
-        rebirth = 2,
-    },
-
-    ["Tribal Overlord"] = {
-        repSpeed = 0,
-        strength = 0,
-        durability = 0,
-        rebirth = 2,
-    },
-["Eclipse Devourer"] = {
-		repSpeed = 0,
-		strength = 0,
-		durability = 0,
-		rebirth = 2,
-	},
-	["Inferno Unicorn"] = {
-		repSpeed = 0,
-		strength = 25,
-		durability = 25,
-		rebirth = 0,
-	},
-	["Common Boss Pet"] = {
-		repSpeed = 5,
-		strength = 0,
-		durability = 0,
-		rebirth = 0,
-	},
-	["Rare Boss Pet"] = {
-		repSpeed = 7,
-		strength = 0,
-		durability = 0,
-		rebirth = 0,
-	},
-	["Epic Boss Pet"] = {
-		repSpeed = 10,
-		strength = 0,
-		durability = 0,
-		rebirth = 0,
-	},
-	["Rainbow Boss Pet"] = {
-		repSpeed = 10,
-		strength = 7,
-		durability = 0,
-		rebirth = 0,
-	},
-	["Legendary Boss Pet"] = {
-		repSpeed = 10,
-		strength = 10,
-		durability = 0,
-		rebirth = 0,
-	},
-	["Mythic Boss Pet"] = {
-		repSpeed = 10,
-		strength = 20,
-		durability = 0,
-		rebirth = 0,
-	},
-	["Doom Raven"] = {
-		repSpeed = 0,
-		strength = 10,
-		durability = 0,
-		rebirth = 0,
-	},
-	["Eye of Torment"] = {
-		repSpeed = 0,
-		strength = 15,
-		durability = 0,
-		rebirth = 0,
-	},
-    ["Inferno Drake"] = {
-        repSpeed = 40,
-        strength = 0,
-        durability = 0,
-        rebirth = 0,
-    },
+    ["Winter Seraph"]             = { repSpeed = 25, strength = 25, durability = 0,  rebirth = 0 },
+    ["Chainfang Wyvern"]          = { repSpeed = 20, strength = 20, durability = 0,  rebirth = 0 },
+    ["Inferno Drake"]             = { repSpeed = 40, strength = 0,  durability = 0,  rebirth = 0 },
+    ["Omega Overlord"]            = { repSpeed = 20, strength = 0,  durability = 0,  rebirth = 0 },
+    ["Swift Samurai"]             = { repSpeed = 15, strength = 0,  durability = 0,  rebirth = 0 },
+    ["Divine Christmas Monarch"]  = { repSpeed = 0,  strength = 200, durability = 25, rebirth = 0 },
+    ["Bloodmoon Christmas Monarch"] = { repSpeed = 0, strength = 225, durability = 0,  rebirth = 0 },
+    ["Mythic Boss Pet"]           = { repSpeed = 10, strength = 20, durability = 0,  rebirth = 0 },
+    ["Legendary Boss Pet"]        = { repSpeed = 10, strength = 10, durability = 0,  rebirth = 0 },
+    ["Rainbow Boss Pet"]          = { repSpeed = 10, strength = 7,  durability = 0,  rebirth = 0 },
+    ["Epic Boss Pet"]             = { repSpeed = 10, strength = 0,  durability = 0,  rebirth = 0 },
+    ["Rare Boss Pet"]             = { repSpeed = 7,  strength = 0,  durability = 0,  rebirth = 0 },
+    ["Common Boss Pet"]           = { repSpeed = 5,  strength = 0,  durability = 0,  rebirth = 0 },
+    ["Powercore Hound"]           = { repSpeed = 0,  strength = 25, durability = 15, rebirth = 0 },
+    ["Inferno Unicorn"]           = { repSpeed = 0,  strength = 25, durability = 25, rebirth = 0 },
+    ["Doom Raven"]                = { repSpeed = 0,  strength = 10, durability = 0,  rebirth = 0 },
+    ["Eye of Torment"]            = { repSpeed = 0,  strength = 15, durability = 0,  rebirth = 0 },
 }
 
 local MAX_PET_SLOTS = 13
 local TARGET_REP_SPEED = 100
+
+local function isEvolvedPet(pet)
+    local name = pet.Name
+    if string.find(string.lower(name), "evolved", 1, true) then
+        return true
+    end
+    if pet:GetAttribute("Evolved") == true then
+        return true
+    end
+    local evolvedVal = pet:FindFirstChild("Evolved")
+    if evolvedVal and evolvedVal:IsA("ValueBase") and evolvedVal.Value == true then
+        return true
+    end
+    return false
+end
 
 local function unequipConfiguredPets()
     for _, folder in ipairs(game:GetService("Players").LocalPlayer.petsFolder:GetChildren()) do
@@ -1935,7 +1872,6 @@ end
 
 local function getOwnedConfiguredPets()
     local ownedPets = {}
-
     for _, folder in ipairs(game:GetService("Players").LocalPlayer.petsFolder:GetChildren()) do
         if folder:IsA("Folder") then
             for _, pet in ipairs(folder:GetChildren()) do
@@ -1944,6 +1880,7 @@ local function getOwnedConfiguredPets()
                     table.insert(ownedPets, {
                         instance = pet,
                         name = pet.Name,
+                        evolved = isEvolvedPet(pet),
                         repSpeed = config.repSpeed or 0,
                         strength = config.strength or 0,
                         durability = config.durability or 0,
@@ -1953,27 +1890,31 @@ local function getOwnedConfiguredPets()
             end
         end
     end
-
     return ownedPets
 end
 
 local function equipBestFarmingPets()
     unequipConfiguredPets()
-
     local pets = getOwnedConfiguredPets()
     local equipped = {}
     local equippedCount = 0
     local currentRepSpeed = 0
 
     table.sort(pets, function(a, b)
-        return a.repSpeed > b.repSpeed
+        if a.evolved ~= b.evolved then
+            return a.evolved
+        end
+        if a.repSpeed ~= b.repSpeed then
+            return a.repSpeed > b.repSpeed
+        end
+        if a.strength ~= b.strength then
+            return a.strength > b.strength
+        end
+        return a.durability > b.durability
     end)
 
     for _, pet in ipairs(pets) do
-        if equippedCount >= MAX_PET_SLOTS or currentRepSpeed >= TARGET_REP_SPEED then
-            break
-        end
-
+        if equippedCount >= MAX_PET_SLOTS or currentRepSpeed >= TARGET_REP_SPEED then break end
         if pet.repSpeed > 0 then
             equipConfiguredPet(pet.instance)
             equipped[pet.instance] = true
@@ -1983,7 +1924,6 @@ local function equipBestFarmingPets()
     end
 
     local remainingPets = {}
-
     for _, pet in ipairs(pets) do
         if not equipped[pet.instance] then
             table.insert(remainingPets, pet)
@@ -1991,16 +1931,19 @@ local function equipBestFarmingPets()
     end
 
     table.sort(remainingPets, function(a, b)
+        if a.evolved ~= b.evolved then
+            return a.evolved
+        end
         local scoreA = a.strength + a.durability
         local scoreB = b.strength + b.durability
-        return scoreA > scoreB
+        if scoreA ~= scoreB then
+            return scoreA > scoreB
+        end
+        return a.repSpeed > b.repSpeed
     end)
 
     for _, pet in ipairs(remainingPets) do
-        if equippedCount >= MAX_PET_SLOTS then
-            break
-        end
-
+        if equippedCount >= MAX_PET_SLOTS then break end
         if pet.strength > 0 or pet.durability > 0 then
             equipConfiguredPet(pet.instance)
             equipped[pet.instance] = true
@@ -2013,21 +1956,26 @@ end
 
 local function equipBestRebirthPets()
     unequipConfiguredPets()
-
     local pets = getOwnedConfiguredPets()
 
     table.sort(pets, function(a, b)
-        return a.rebirth > b.rebirth
+        if a.evolved ~= b.evolved then
+            return a.evolved
+        end
+        if a.rebirth ~= b.rebirth then
+            return a.rebirth > b.rebirth
+        end
+        if a.repSpeed ~= b.repSpeed then
+            return a.repSpeed > b.repSpeed
+        end
+        return a.strength > b.strength
     end)
 
     local equippedCount = 0
     local totalRebirthMultiplier = 0
 
     for _, pet in ipairs(pets) do
-        if equippedCount >= MAX_PET_SLOTS then
-            break
-        end
-
+        if equippedCount >= MAX_PET_SLOTS then break end
         if pet.rebirth > 0 then
             equipConfiguredPet(pet.instance)
             equippedCount = equippedCount + 1
@@ -2077,7 +2025,6 @@ FastFarming.updateRuntime = function()
     if FastFarming.running and FastFarming.timerStarted then
         FastFarming.elapsed = FastFarming.elapsed + tick() - FastFarming.startedAt
     end
-
     FastFarming.Runtime.Text = string.format(
         "Runtime: %dd %dh %dm %ds",
         math.floor(FastFarming.elapsed / 86400),
@@ -2088,10 +2035,7 @@ FastFarming.updateRuntime = function()
 end
 
 FastFarming.updatePace = function()
-    if not FastFarming.running then
-        return
-    end
-
+    if not FastFarming.running then return end
     if not FastFarming.paceBaselineReady then
         FastFarming.paceBaselineReady = true
         FastFarming.timerStarted = true
@@ -2102,10 +2046,7 @@ FastFarming.updatePace = function()
         FastFarming.averageStartRebirths = FastFarming.rebirths.Value
         return
     end
-
-    if FastFarming.rebirths.Value <= FastFarming.lastRebirthValue then
-        return
-    end
+    if FastFarming.rebirths.Value <= FastFarming.lastRebirthValue then return end
 
     FastFarming.rebirthGain = FastFarming.rebirths.Value - FastFarming.lastRebirthValue
     FastFarming.secondsPerRebirth = (tick() - FastFarming.lastRebirthAt) / FastFarming.rebirthGain
@@ -2138,17 +2079,9 @@ FastFarming.updatePace = function()
     FastFarming.lastRebirthValue = FastFarming.rebirths.Value
 end
 
-FastFarming.unequipAllPets = function()
-    unequipConfiguredPets()
-end
-
-FastFarming.equipFarmingPets = function()
-    equipBestFarmingPets()
-end
-
-FastFarming.equipRebirthPets = function()
-    equipBestRebirthPets()
-end
+FastFarming.unequipAllPets = function() unequipConfiguredPets() end
+FastFarming.equipFarmingPets = function() equipBestFarmingPets() end
+FastFarming.equipRebirthPets = function() equipBestRebirthPets() end
 
 FastFarming.performRebirth = function()
     FastFarming.strengthTarget = 5000 + FastFarming.rebirths.Value * 2510
@@ -2168,7 +2101,6 @@ FastFarming.performRebirth = function()
         FastFarming.equipRebirthPets()
         task.wait(0.25)
         FastFarming.rebirthValueBefore = FastFarming.rebirths.Value
-
         repeat
             game:GetService("ReplicatedStorage").rEvents.rebirthRemote:InvokeServer("rebirthRequest")
             task.wait(0.01)
@@ -2177,10 +2109,7 @@ FastFarming.performRebirth = function()
 end
 
 FastFarming.startWorker = function()
-    if FastFarming.workerActive then
-        return
-    end
-
+    if FastFarming.workerActive then return end
     FastFarming.workerActive = true
     task.spawn(function()
         while FastFarming.running do
